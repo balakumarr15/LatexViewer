@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LaTeX Viewer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182c3c;background:#e9eff3;font:15px system-ui,sans-serif}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:white;justify-content:space-between;padding:14px 22px;border-bottom:1px solid #d0dae2}strong{font-size:17px}small{font-size:13px;color:#536b7a}a,button{font:inherit;font-weight:550;font-size:14px;text-decoration:none;cursor:pointer;color:#155c68;background:#fff;border:1px solid #bdd1d9;padding:9px 14px;border-radius:7px}button{background:#0a605c;color:white;border-color:#0a605c}a:hover,button:hover{box-shadow:0 0 0 2px #89c9bc}main{padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px}section{min-width:0}h2{font-size:14px;margin:0 0 10px 0}textarea,.paper{width:100%;height:calc(100dvh - 134px);border:1px solid #c7d5df;border-radius:8px;background:white;overflow:auto}textarea{resize:none;font:14px/1.6 Menlo,monospace;color:#183b48;padding:17px;tab-size:2}.paper img{display:block;width:100%;height:auto}#feedback{color:#0a605c;font-size:13px}@media(max-width:900px){main{grid-template-columns:1fr}textarea{height:46vh}.paper{height:auto}}
+
+iframe.paper{display:block;min-height:50vh}label{display:block;margin-bottom:10px}input{max-width:100%}
+</style>
+</head>
+<body>
+<header><strong>LaTeX Viewer</strong><nav><span role="status" id="feedback"></span><button id="copy">Copy LaTeX</button><button id="download">Download LaTeX</button></nav></header>
+<main>
+<section><h2>LaTeX source</h2><label>Open a .tex file <input type="file" accept=".tex" id="tex"></label>
+<textarea id="source" aria-label="LaTeX source" spellcheck="false">\documentclass{article}
+\begin{document}
+\section{Introduction}
+Hello, LaTeX!
+\end{document}
+</textarea></section>
+<section><h2>Compiled PDF</h2><label>Open a matching PDF <input type="file" accept=".pdf,application/pdf" id="pdf"></label>
+<p id="hint">Choose a compiled PDF to preview it alongside your source.</p>
+<iframe hidden title="PDF preview" id="preview"></iframe></section>
+</main>
+<script src="viewer.js"></script>
+</body>
+</html>
