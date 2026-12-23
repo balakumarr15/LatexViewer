@@ -51,6 +51,7 @@ function compilerWorker() {
 }
 
 const compile = document.querySelector('#compile');
+const downloadPdf = document.querySelector('#download-pdf');
 const errors = document.querySelector('#errors');
 let worker;
 
@@ -60,6 +61,8 @@ compile.onclick = () => {
     return;
   }
   const input = source.value;
+  const pdfName = sourceName.replace(/\.tex$/i, '') + '.pdf';
+  downloadPdf.hidden = true;
   compile.disabled = true;
   errors.textContent = '';
   preview.hidden = true;
@@ -93,6 +96,9 @@ compile.onclick = () => {
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
       pdfUrl = URL.createObjectURL(new Blob([data.pdf], { type: 'application/pdf' }));
       preview.src = pdfUrl;
+      downloadPdf.href = pdfUrl;
+      downloadPdf.download = pdfName;
+      downloadPdf.hidden = false;
       preview.className = 'paper';
       preview.hidden = false;
       compile.disabled = false;
