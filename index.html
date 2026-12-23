@@ -11,7 +11,7 @@ iframe.paper{display:block;min-height:50vh}label{display:block;margin-bottom:10p
 </style>
 </head>
 <body>
-<header><strong>LaTeX Viewer</strong><nav><span role="status" id="feedback"></span><button id="copy">Copy LaTeX</button><button id="download">Download LaTeX</button></nav></header>
+<header><strong>LaTeX Viewer</strong><nav><label for="filename" style="margin:0">Filename <input id="filename" type="text" value="document" size="18" spellcheck="false"></label><span role="status" id="feedback"></span><button id="copy">Copy LaTeX</button><button id="download">Download LaTeX</button></nav></header>
 <main>
 <section><h2>LaTeX source</h2><label>Open a .tex file <input type="file" accept=".tex" id="tex"></label>
 <textarea id="source" aria-label="LaTeX source" spellcheck="false">\documentclass{article}

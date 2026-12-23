@@ -2,7 +2,12 @@ const source = document.querySelector('#source');
 const feedback = document.querySelector('#feedback');
 const tex = document.querySelector('#tex');
 const preview = document.querySelector('#preview');
-let sourceName = 'document.tex';
+const filename = document.querySelector('#filename');
+
+function downloadName(extension) {
+  const stem = filename.value.trim().replace(/(?:\.(?:tex|pdf))+$/i, '').trim();
+  return (stem || 'document') + extension;
+}
 let pdfUrl;
 
 tex.onchange = async () => {
@@ -12,7 +17,8 @@ tex.onchange = async () => {
     const contents = await file.text();
     if (file !== tex.files[0]) return;
     source.value = contents;
-    sourceName = file.name;
+    filename.value = file.name.replace(/\.tex$/i, '');
+    updatePdfName();
     feedback.textContent = 'Opened ' + file.name;
   } catch {
     feedback.textContent = 'Could not read that file.';
@@ -52,6 +58,11 @@ function compilerWorker() {
 
 const compile = document.querySelector('#compile');
 const downloadPdf = document.querySelector('#download-pdf');
+function updatePdfName() {
+  downloadPdf.download = downloadName('.pdf');
+}
+filename.addEventListener('input', updatePdfName);
+
 const errors = document.querySelector('#errors');
 let worker;
 
@@ -61,7 +72,6 @@ compile.onclick = () => {
     return;
   }
   const input = source.value;
-  const pdfName = sourceName.replace(/\.tex$/i, '') + '.pdf';
   downloadPdf.hidden = true;
   compile.disabled = true;
   errors.textContent = '';
@@ -97,7 +107,7 @@ compile.onclick = () => {
       pdfUrl = URL.createObjectURL(new Blob([data.pdf], { type: 'application/pdf' }));
       preview.src = pdfUrl;
       downloadPdf.href = pdfUrl;
-      downloadPdf.download = pdfName;
+      updatePdfName();
       downloadPdf.hidden = false;
       preview.className = 'paper';
       preview.hidden = false;
@@ -124,7 +134,7 @@ document.querySelector('#copy').onclick = async () => {
 document.querySelector('#download').onclick = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([source.value], {type: 'text/plain'}));
-  link.download = sourceName;
+  link.download = downloadName('.tex');
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
