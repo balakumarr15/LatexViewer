@@ -1,9 +1,9 @@
 # LaTeX Viewer
 
-Open `index.html` in a browser. Choose a local LaTeX source file to read, edit, copy, or download. Choose its compiled PDF separately to preview both side by side. The PDF preview displays the file you selected; compile edits in your preferred LaTeX environment to refresh it.
+Open `index.html` in a modern browser. Paste a complete pdfLaTeX document or select a local `.tex` file, then click **Compile & Preview**. Edit and compile again to refresh the PDF. Compiler errors appear below the button. Use **Download LaTeX** to save edits before reloading.
 
-File selection happens entirely in your browser. Reloading resets the workspace to the example document, so download any edits you want to keep.
+Compilation runs in a browser worker using [TeXlyre BusyTeX](https://github.com/TeXlyre/texlyre-busytex). The first compilation needs an internet connection to download the WebAssembly engine and TeX Live data. Additional TeX packages are requested on demand. The editor accepts a single source file; projects requiring separate local images, bibliography databases, or included files need those assets compiled elsewhere.
 
 ## Hosting
 
-Serve the repository as a static site. For GitHub Pages select **Settings → Pages → Deploy from a branch → main → / (root)**. No build step is required.
+Serve this repository as a static site. For GitHub Pages select **Settings → Pages → Deploy from a branch → main → / (root)**. No build step is required.

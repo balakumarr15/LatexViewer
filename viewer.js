@@ -19,15 +19,89 @@ tex.onchange = async () => {
   }
 };
 
-document.querySelector('#pdf').onchange = event => {
-  const file = event.target.files[0];
-  if (!file) return;
-  if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-  pdfUrl = URL.createObjectURL(new Blob([file], {type: 'application/pdf'}));
-  preview.src = pdfUrl;
-  preview.className = 'paper';
-  preview.hidden = false;
+// A blob worker lets the same page compile from file:// and static hosting.
+function compilerWorker() {
+  const base = 'https://texlyre.github.io/texlyre-busytex/core/busytex';
+  let pipeline;
+  self.onmessage = async ({ data: input }) => {
+    try {
+      if (!pipeline) {
+        importScripts(base + '/busytex_biber.js', base + '/busytex_pipeline.js');
+        pipeline = new BusytexPipeline(
+          base + '/busytex.js', base + '/busytex.wasm', [],
+          [base + '/texlive-basic.js'], [], () => {}, () => {}, true,
+          BusytexPipeline.ScriptLoaderWorker
+        );
+        await pipeline.on_initialized_promise;
+      }
+      self.postMessage({ status: 'Compiling…' });
+      const result = await pipeline.compile(
+        [{ path: 'main.tex', contents: input }], 'main.tex', false, false,
+        false, true, 'info', 'pdftex_bibtex8', [], 'https://texlive2026.texlyre.org', false
+      );
+      if (!result.pdf?.length || result.logs?.some(run => run.exit_code !== 0)) {
+        const log = result.logs?.map(run => run.log || run.stderr).join('\n') || result.log;
+        throw new Error(String(log || 'LaTeX produced no PDF.').slice(-5000));
+      }
+      self.postMessage({ pdf: result.pdf });
+    } catch (error) {
+      self.postMessage({ error: error.message });
+    }
+  };
+}
+
+const compile = document.querySelector('#compile');
+const errors = document.querySelector('#errors');
+let worker;
+
+compile.onclick = () => {
+  if (!source.value.trim()) {
+    feedback.textContent = 'Paste LaTeX first.';
+    return;
+  }
+  const input = source.value;
+  compile.disabled = true;
+  errors.textContent = '';
+  preview.hidden = true;
+  preview.className = '';
   document.querySelector('#hint').hidden = true;
+  feedback.textContent = worker ? 'Compiling…' : 'Loading the LaTeX compiler…';
+  const timeout = setTimeout(() => fail('Compilation timed out. Check your connection and try again.'), 180000);
+  function fail(message) {
+    clearTimeout(timeout);
+    worker?.terminate();
+    worker = null;
+    errors.textContent = message;
+    feedback.textContent = 'Could not compile.';
+    compile.disabled = false;
+  }
+  try {
+    if (!worker) {
+      const script = new Blob(['(' + compilerWorker.toString() + ')()'], { type: 'text/javascript' });
+      const url = URL.createObjectURL(script);
+      worker = new Worker(url);
+      URL.revokeObjectURL(url);
+    }
+    worker.onerror = event => fail(event.message || 'Could not load the LaTeX compiler.');
+    worker.onmessage = ({ data }) => {
+      if (data.error) return fail(data.error);
+      if (data.status) {
+        feedback.textContent = data.status;
+        return;
+      }
+      clearTimeout(timeout);
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+      pdfUrl = URL.createObjectURL(new Blob([data.pdf], { type: 'application/pdf' }));
+      preview.src = pdfUrl;
+      preview.className = 'paper';
+      preview.hidden = false;
+      compile.disabled = false;
+      feedback.textContent = source.value === input ? 'PDF ready.' : 'Source changed. Compile again to update.';
+    };
+    worker.postMessage(input);
+  } catch (error) {
+    fail(error.message);
+  }
 };
 
 document.querySelector('#copy').onclick = async () => {

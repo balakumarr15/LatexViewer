@@ -20,8 +20,9 @@ iframe.paper{display:block;min-height:50vh}label{display:block;margin-bottom:10p
 Hello, LaTeX!
 \end{document}
 </textarea></section>
-<section><h2>Compiled PDF</h2><label>Open a matching PDF <input type="file" accept=".pdf,application/pdf" id="pdf"></label>
-<p id="hint">Choose a compiled PDF to preview it alongside your source.</p>
+<section><h2>Compiled PDF</h2><button id="compile">Compile &amp; Preview</button>
+<p id="hint">Compile the source to preview your PDF. The first run downloads the TeX engine and packages.</p>
+<pre role="alert" id="errors" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
 <iframe hidden title="PDF preview" id="preview"></iframe></section>
 </main>
 <script src="viewer.js"></script>
